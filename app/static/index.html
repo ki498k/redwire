@@ -1,1 +1,398 @@
-<!-- placeholder UI RedWire -->
+<!doctype html>
+<html lang="id" style="color-scheme: dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RedWire — Local Recon</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230a0a0a'/%3E%3Crect x='3.5' y='3.5' width='9' height='9' fill='none' stroke='%23dc2626' stroke-width='1.5'/%3E%3Crect x='7' y='7' width='2' height='2' fill='%23dc2626'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#0a0a0a',
+            panel: '#141414',
+            line: '#262626',
+            brand: { DEFAULT: '#dc2626', dark: '#b91c1c' },
+            fg: '#f5f5f5',
+            mute: '#a3a3a3',
+          },
+          fontFamily: {
+            sans: ['Archivo', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style type="text/tailwindcss">
+    ::selection { @apply bg-brand text-white; }
+    .label { @apply text-[11px] uppercase tracking-[0.16em] text-mute; }
+    .hint { @apply text-[11px] leading-relaxed text-mute; }
+    .field { @apply w-full rounded-sm border border-line bg-ink px-3 py-2 text-sm text-fg placeholder:text-[#5a5a5a] outline-none transition-colors focus:border-brand focus:ring-1 focus:ring-brand; }
+    .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-sm bg-brand px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-brand-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60; }
+    .btn-ghost { @apply rounded-sm border border-line px-3 py-1.5 text-[11px] uppercase tracking-wider text-fg transition-colors hover:border-brand hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:border-line disabled:text-[#5a5a5a] disabled:hover:border-line disabled:hover:text-[#5a5a5a]; }
+  </style>
+  <style>
+    [hidden] { display: none !important; }
+    body { background-image: radial-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px); background-size: 26px 26px; }
+    @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .rise { animation: rise .28s ease-out both; }
+    @media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
+  </style>
+</head>
+<body class="min-h-screen bg-ink font-mono text-sm text-fg antialiased">
+
+
+  <header class="sticky top-0 z-20 border-b border-t-2 border-line border-t-brand bg-ink/90 backdrop-blur">
+    <div class="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+      <div class="flex items-center gap-2.5">
+        <span aria-hidden="true" class="grid h-4 w-4 place-items-center border border-brand">
+          <span class="h-1.5 w-1.5 bg-brand"></span>
+        </span>
+        <span class="font-sans text-lg font-bold tracking-tight">RedWire</span>
+        <span class="hidden text-[11px] text-mute md:inline">async network &amp; service fingerprinter</span>
+      </div>
+      <span class="inline-flex items-center gap-2 rounded-sm border border-line bg-panel px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] text-mute">
+        <span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-brand"></span>
+        Local Recon / Authorized Lab Only
+      </span>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl space-y-5 px-4 py-8 sm:px-6">
+
+    <section class="rise rounded-sm border border-line bg-panel" aria-labelledby="scan-heading">
+      <div class="flex items-center justify-between border-b border-line px-5 py-3">
+        <h2 id="scan-heading" class="label">Scan control</h2>
+        <span class="text-[11px] text-[#5f5f5f]">POST /api/scan</span>
+      </div>
+      <form id="scan-form" class="grid gap-5 p-5 sm:p-6">
+        <div class="grid gap-2">
+          <label for="target" class="label">Target</label>
+          <input id="target" name="target" type="text" required autocomplete="off" spellcheck="false"
+                 placeholder="127.0.0.1" class="field">
+          <p class="hint">IP atau hostname. Scan cuma aset yang kamu punya izin.</p>
+        </div>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div class="grid gap-2">
+            <label for="preset" class="label">Port preset</label>
+            <select id="preset" name="preset" class="field">
+              <option value="top">top — 20 port umum</option>
+              <option value="web">web</option>
+              <option value="db">db</option>
+              <option value="admin">admin</option>
+            </select>
+          </div>
+          <div class="grid gap-2">
+            <label for="ports" class="label">Custom ports</label>
+            <input id="ports" name="ports" type="text" autocomplete="off" spellcheck="false"
+                   placeholder="22,80,443 atau 1-1024" class="field">
+            <p class="hint">Kalau diisi, preset diabaikan.</p>
+          </div>
+        </div>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div class="grid gap-2">
+            <label for="timeout" class="label">Timeout (detik)</label>
+            <input id="timeout" name="timeout" type="number" min="0.1" max="30" step="0.1" value="1.5" class="field">
+          </div>
+          <div class="grid gap-2">
+            <label for="concurrency" class="label">Max concurrency</label>
+            <input id="concurrency" name="concurrency" type="number" min="1" max="1000" step="1" value="100" class="field">
+          </div>
+        </div>
+        <div class="flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <p class="hint">Hasil scan disimpan di memori server sampai scan berikutnya.</p>
+          <button id="scan-btn" type="submit" class="btn-primary">
+            <span id="scan-spinner" aria-hidden="true" hidden class="h-2 w-2 animate-pulse bg-white"></span>
+            <span id="scan-label">Start Scan</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <div id="error-banner" role="alert" hidden
+         class="rounded-sm border border-brand-dark bg-[#1c0f0f] px-4 py-3 text-[13px] leading-relaxed text-red-200">
+      <span class="mr-2 font-semibold text-brand">error</span><span id="error-text"></span>
+    </div>
+
+    <section id="metrics" hidden class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Ringkasan scan">
+      <div class="rounded-sm border border-line bg-panel px-4 py-3">
+        <p class="label">Total port dicek</p>
+        <p id="m-total" class="mt-1 font-sans text-3xl font-bold tabular-nums">0</p>
+      </div>
+      <div class="rounded-sm border border-line bg-panel px-4 py-3">
+        <p class="label">Open ports</p>
+        <p id="m-open" class="mt-1 font-sans text-3xl font-bold tabular-nums text-emerald-400">0</p>
+      </div>
+      <div class="rounded-sm border border-line bg-panel px-4 py-3">
+        <p class="label">Durasi scan</p>
+        <p class="mt-1 font-sans text-3xl font-bold tabular-nums">
+          <span id="m-duration">0.00</span><span class="ml-1 text-sm font-medium text-mute">s</span>
+        </p>
+      </div>
+      <div class="rounded-sm border border-line bg-panel px-4 py-3">
+        <p class="label">TLS issues</p>
+        <p id="m-tls" class="mt-1 font-sans text-3xl font-bold tabular-nums">0</p>
+      </div>
+    </section>
+
+    <section class="rise rounded-sm border border-line bg-panel" style="animation-delay: 80ms" aria-labelledby="results-heading">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
+        <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+          <h2 id="results-heading" class="label">Hasil scan</h2>
+          <span id="scan-meta" class="text-[11px] text-mute"></span>
+        </div>
+        <div class="flex gap-2">
+          <button id="export-json" type="button" class="btn-ghost" disabled>Export JSON</button>
+          <button id="export-md" type="button" class="btn-ghost" disabled>Export Markdown</button>
+        </div>
+      </div>
+      <div id="results-wrap" hidden class="overflow-x-auto">
+        <table class="w-full min-w-[760px] border-collapse text-left text-[13px]">
+          <caption class="sr-only">Daftar port terbuka dari scan terakhir</caption>
+          <thead>
+            <tr class="border-b border-line text-[10px] uppercase tracking-[0.14em] text-mute">
+              <th scope="col" class="w-20 px-5 py-2.5 font-medium">Port</th>
+              <th scope="col" class="w-24 px-4 py-2.5 font-medium">Status</th>
+              <th scope="col" class="w-32 px-4 py-2.5 font-medium">Service</th>
+              <th scope="col" class="px-4 py-2.5 font-medium">Banner</th>
+              <th scope="col" class="w-[300px] px-4 py-2.5 font-medium">Info TLS</th>
+            </tr>
+          </thead>
+          <tbody id="results-body" class="divide-y divide-line"></tbody>
+        </table>
+      </div>
+      <p id="empty-state" class="px-5 py-10 text-center text-[13px] text-mute">
+        Belum ada scan. Isi target lalu tekan Start Scan.
+      </p>
+    </section>
+  </main>
+
+  <footer class="mx-auto max-w-5xl px-4 pb-8 text-[11px] text-[#5f5f5f] sm:px-6">
+    RedWire jalan di mesin ini. Hasil scan berasal dari scanner lokal dan cuma disimpan di memori server.
+  </footer>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const form = $('scan-form');
+    const scanBtn = $('scan-btn');
+    const scanSpinner = $('scan-spinner');
+    const scanLabel = $('scan-label');
+    const errorBanner = $('error-banner');
+    const errorText = $('error-text');
+    const metrics = $('metrics');
+    const resultsWrap = $('results-wrap');
+    const resultsBody = $('results-body');
+    const emptyState = $('empty-state');
+    const scanMeta = $('scan-meta');
+    const exportJsonBtn = $('export-json');
+    const exportMdBtn = $('export-md');
+
+    const EMPTY_DEFAULT = 'Belum ada scan. Isi target lalu tekan Start Scan.';
+    let hasScan = false;
+
+    function showError(message) {
+      errorText.textContent = message;
+      errorBanner.hidden = false;
+    }
+
+    function clearError() {
+      errorBanner.hidden = true;
+      errorText.textContent = '';
+    }
+
+    // FastAPI bisa balikin detail berupa string (HTTPException) atau array error validasi
+    function apiDetail(payload, fallback) {
+      const detail = payload && payload.detail;
+      if (typeof detail === 'string') return detail;
+      if (Array.isArray(detail) && detail.length) {
+        return detail
+          .map((item) => (item.msg || '').replace(/^Value error,\s*/i, ''))
+          .join('; ');
+      }
+      return fallback;
+    }
+
+    function setLoading(on) {
+      scanBtn.disabled = on;
+      scanSpinner.hidden = !on;
+      scanLabel.textContent = on ? 'Scanning…' : 'Start Scan';
+      if (!hasScan) emptyState.textContent = on ? 'Scan berjalan…' : EMPTY_DEFAULT;
+    }
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function shortIssuer(issuer) {
+      const match = /commonName=([^,]+)/.exec(issuer || '');
+      return match ? match[1] : (issuer || '');
+    }
+
+    function buildTlsCell(tls) {
+      const td = el('td', 'px-4 py-3 align-top text-xs');
+      if (!tls) {
+        td.appendChild(el('span', 'text-[#5a5a5a]', '—'));
+        return td;
+      }
+      if (tls.error) {
+        td.appendChild(el('span', 'text-red-300', tls.error));
+        return td;
+      }
+      td.appendChild(el('div', 'text-[#e8e8e8]', (tls.version || '?') + ' · ' + (tls.cipher || '?')));
+      if (tls.issuer) {
+        const issuer = el('div', 'mt-1 max-w-[280px] truncate text-mute', shortIssuer(tls.issuer));
+        issuer.title = tls.issuer;
+        td.appendChild(issuer);
+      }
+      if (tls.not_after) {
+        td.appendChild(el('div', tls.expired ? 'mt-1 text-red-300' : 'mt-1 text-mute', 'exp ' + tls.not_after.slice(0, 10)));
+      }
+      if (tls.issues && tls.issues.length) {
+        const issues = el('div', 'mt-1.5 flex flex-wrap gap-1');
+        tls.issues.forEach((name) => {
+          issues.appendChild(el('span', 'rounded-sm border border-brand/60 bg-brand/10 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-red-300', String(name).replace(/_/g, ' ')));
+        });
+        td.appendChild(issues);
+      }
+      return td;
+    }
+
+    function buildRow(port) {
+      const tr = el('tr', 'align-top transition-colors hover:bg-white/[0.02]');
+      tr.appendChild(el('td', 'px-5 py-3 align-top font-semibold tabular-nums', String(port.port)));
+
+      const hasIssue = !!(port.tls && port.tls.issues && port.tls.issues.length);
+      const statusTd = el('td', 'px-4 py-3 align-top');
+      const badge = el(
+        'span',
+        'inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ' +
+          (hasIssue
+            ? 'border-brand/60 bg-brand/10 text-red-300'
+            : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400')
+      );
+      badge.appendChild(el('span', 'h-1.5 w-1.5 rounded-full bg-current'));
+      badge.appendChild(document.createTextNode('open'));
+      statusTd.appendChild(badge);
+      tr.appendChild(statusTd);
+
+      tr.appendChild(el('td', 'px-4 py-3 align-top text-mute', port.service || 'unknown'));
+
+      const bannerTd = el('td', 'px-4 py-3 align-top');
+      if (port.banner) {
+        const banner = el('div', 'line-clamp-2 max-w-[420px] break-all text-xs leading-relaxed text-[#cfcfcf]', port.banner);
+        banner.title = port.banner;
+        bannerTd.appendChild(banner);
+      } else {
+        bannerTd.appendChild(el('span', 'text-[#5a5a5a]', '—'));
+      }
+      tr.appendChild(bannerTd);
+
+      tr.appendChild(buildTlsCell(port.tls));
+      return tr;
+    }
+
+    function renderReport(report) {
+      hasScan = true;
+
+      $('m-total').textContent = report.total_ports;
+      $('m-open').textContent = report.open_ports;
+      $('m-duration').textContent = (report.duration_ms / 1000).toFixed(2);
+      const tlsEl = $('m-tls');
+      tlsEl.textContent = report.tls_issues;
+      tlsEl.classList.toggle('text-brand', report.tls_issues > 0);
+
+      const where = report.ip && report.ip !== report.target ? report.target + ' → ' + report.ip : report.target;
+      const when = new Date(report.scanned_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'medium' });
+      scanMeta.textContent = where + ' · ' + when;
+
+      metrics.hidden = false;
+      resultsBody.replaceChildren();
+
+      if (!report.ports.length) {
+        resultsWrap.hidden = true;
+        emptyState.hidden = false;
+        emptyState.textContent = 'Tidak ada port terbuka di ' + report.target + ' dari ' + report.total_ports + ' port yang dicek.';
+      } else {
+        report.ports.forEach((port) => resultsBody.appendChild(buildRow(port)));
+        resultsWrap.hidden = false;
+        emptyState.hidden = true;
+      }
+
+      exportJsonBtn.disabled = false;
+      exportMdBtn.disabled = false;
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      clearError();
+
+      const payload = {
+        target: $('target').value.trim(),
+        preset: $('preset').value,
+        timeout: Number($('timeout').value),
+        concurrency: Number($('concurrency').value),
+      };
+      const customPorts = $('ports').value.trim();
+      if (customPorts) payload.ports = customPorts;
+
+      setLoading(true);
+      try {
+        const res = await fetch('/api/scan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok) {
+          showError(apiDetail(data, 'Request ditolak server (HTTP ' + res.status + ').'));
+          return;
+        }
+        renderReport(data);
+      } catch (err) {
+        showError('Gagal menghubungi server: ' + err.message);
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    async function download(url, fallbackName) {
+      clearError();
+      try {
+        const res = await fetch(url);
+        if (!res.ok) {
+          const data = await res.json().catch(() => null);
+          showError(apiDetail(data, 'Export gagal (HTTP ' + res.status + ').'));
+          return;
+        }
+        const blob = await res.blob();
+        const disposition = res.headers.get('Content-Disposition') || '';
+        const match = /filename="?([^";]+)"?/.exec(disposition);
+        const href = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = href;
+        link.download = match ? match[1] : fallbackName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(href), 1000);
+      } catch (err) {
+        showError('Export gagal: ' + err.message);
+      }
+    }
+
+    exportJsonBtn.addEventListener('click', () => download('/api/export/json', 'redwire-scan.json'));
+    exportMdBtn.addEventListener('click', () => download('/api/export/markdown', 'redwire-scan.md'));
+  </script>
+</body>
+</html>
+

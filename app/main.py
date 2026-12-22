@@ -1,13 +1,16 @@
 import ipaddress
 import re
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel, Field, field_validator
 
 from . import scanner
 
 app = FastAPI()
+
+INDEX_HTML = Path(__file__).resolve().parent / "static" / "index.html"
 
 # hasil scan terakhir disimpan di memori, hilang kalau proses restart
 last_scan: dict | None = None
@@ -61,6 +64,11 @@ def _resolve_ports(req: ScanRequest) -> list[int]:
     if req.ports:
         return scanner.parse_ports(req.ports)
     return scanner.parse_ports(req.preset or "top")
+
+
+@app.get("/", include_in_schema=False)
+async def index():
+    return FileResponse(INDEX_HTML, media_type="text/html")
 
 
 @app.get("/health")
