@@ -160,6 +160,12 @@
           <span id="scan-meta" class="text-[11px] text-mute"></span>
         </div>
         <div class="flex gap-2">
+          <div role="group" aria-label="Export report language" class="inline-flex items-center rounded-sm border border-line p-0.5">
+            <button id="export-lang-en" data-export-lang="en" type="button" aria-pressed="true"
+                    class="rounded-sm bg-brand/10 px-2 py-1 text-[10px] font-semibold text-red-300 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand">EN</button>
+            <button id="export-lang-id" data-export-lang="id" type="button" aria-pressed="false"
+                    class="rounded-sm px-2 py-1 text-[10px] font-semibold text-mute transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand">ID</button>
+          </div>
           <button id="export-json" type="button" class="btn-ghost" disabled>Export JSON</button>
           <button id="export-md" type="button" class="btn-ghost" disabled>Export MD</button>
         </div>
@@ -201,9 +207,26 @@
     const scanMeta = $('scan-meta');
     const exportJsonBtn = $('export-json');
     const exportMdBtn = $('export-md');
+    const exportLanguageButtons = document.querySelectorAll('[data-export-lang]');
 
     const EMPTY_DEFAULT = 'No scan data yet.';
     let hasScan = false;
+    let exportLanguage = 'en';
+
+    function setExportLanguage(lang) {
+      exportLanguage = lang;
+      exportLanguageButtons.forEach((button) => {
+        const active = button.dataset.exportLang === lang;
+        button.setAttribute('aria-pressed', String(active));
+        button.classList.toggle('bg-brand/10', active);
+        button.classList.toggle('text-red-300', active);
+        button.classList.toggle('text-mute', !active);
+      });
+    }
+
+    exportLanguageButtons.forEach((button) => {
+      button.addEventListener('click', () => setExportLanguage(button.dataset.exportLang));
+    });
 
     function showError(message) {
       errorText.textContent = message;
@@ -398,8 +421,8 @@
       }
     }
 
-    exportJsonBtn.addEventListener('click', () => download('/api/export/json', 'redwire-scan.json'));
-    exportMdBtn.addEventListener('click', () => download('/api/export/markdown', 'redwire-scan.md'));
+    exportJsonBtn.addEventListener('click', () => download(`/api/export/json?lang=${exportLanguage}`, 'redwire-scan.json'));
+    exportMdBtn.addEventListener('click', () => download(`/api/export/markdown?lang=${exportLanguage}`, 'redwire-scan.md'));
   </script>
 </body>
 </html>

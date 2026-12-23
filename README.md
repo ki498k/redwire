@@ -12,9 +12,19 @@ RedWire is a local web interface for scanning TCP ports and reviewing basic serv
 - **Local dark interface:** A minimal, high-contrast web UI shows scan metrics, open ports, service labels, banners, and TLS details. Contextual tooltips explain scan inputs.
 - **JSON and Markdown reports:** Export the most recent scan from the results panel with one click.
 
-## Preview
+## Screenshots
 
-There is no `docs/` directory or screenshot image in this checkout, so no preview image is available to embed yet.
+![RedWire top-port scan results for example.com](docs/preview.png)
+
+*Top-port scan with four open ports, an HTTP banner, TLS details, and export controls.*
+
+![RedWire expired certificate result for expired.badssl.com](docs/tls-issues.png)
+
+*Expired TLS certificate flagged in the results table and TLS issue counter.*
+
+![RedWire scan form with the custom ports tooltip open](docs/tooltip-ui.png)
+
+*Contextual help shown for the custom ports field.*
 
 ## Quick Start
 
@@ -51,6 +61,8 @@ Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) after Uvicorn starts.
 
 After a scan completes, use **Export JSON** or **Export MD** in the results panel. The downloads are named `redwire-scan.json` and `redwire-scan.md`. Reports include the target, resolved IP, scan time, duration, port counts, open-port details, and any TLS issues.
 
+See the `example.com` scan as an [English Markdown report](docs/export-sample-en.md) or [Indonesian Markdown report](docs/export-sample-id.md).
+
 The latest result is held in server memory. Restarting the server clears it, and exports remain unavailable until another scan completes.
 
 ## Runtime Notes
@@ -68,12 +80,15 @@ The latest result is held in server memory. Restarting the server clears it, and
 │   ├── scanner.py
 │   └── static/
 │       └── index.html
-├── docs/                 # not present in this checkout
+├── docs/
+│   ├── export-sample-en.md
+│   ├── export-sample-id.md
+│   ├── preview.png
+│   ├── tls-issues.png
+│   └── tooltip-ui.png
 ├── README.md
 └── requirements.txt
 ```
-
-`docs/` is not currently included, so there are no local screenshots or sample export files to link.
 
 ## Legal / Scope
 
