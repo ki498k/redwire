@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" style="color-scheme: dark">
+<html lang="en" style="color-scheme: dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -32,10 +32,11 @@
   <style type="text/tailwindcss">
     ::selection { @apply bg-brand text-white; }
     .label { @apply text-[11px] uppercase tracking-[0.16em] text-mute; }
-    .hint { @apply text-[11px] leading-relaxed text-mute; }
-    .field { @apply w-full rounded-sm border border-line bg-ink px-3 py-2 text-sm text-fg placeholder:text-[#5a5a5a] outline-none transition-colors focus:border-brand focus:ring-1 focus:ring-brand; }
-    .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-sm bg-brand px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-brand-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60; }
-    .btn-ghost { @apply rounded-sm border border-line px-3 py-1.5 text-[11px] uppercase tracking-wider text-fg transition-colors hover:border-brand hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:border-line disabled:text-[#5a5a5a] disabled:hover:border-line disabled:hover:text-[#5a5a5a]; }
+    .field { @apply w-full rounded-sm border border-line bg-ink px-2.5 py-1.5 text-sm text-fg placeholder:text-[#5a5a5a] outline-none transition-colors focus:border-brand focus:ring-1 focus:ring-brand; }
+    .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-sm bg-brand px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-brand-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60; }
+    .btn-ghost { @apply rounded-sm border border-line px-2.5 py-1 text-[11px] uppercase tracking-wider text-fg transition-colors hover:border-brand hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:border-line disabled:text-[#5a5a5a] disabled:hover:border-line disabled:hover:text-[#5a5a5a]; }
+    .q { @apply grid h-3.5 w-3.5 cursor-help place-items-center rounded-full border border-line text-[9px] leading-none text-[#5a5a5a] outline-none transition-colors; }
+    .tip { @apply pointer-events-none absolute left-0 top-full z-10 mt-1.5 w-max max-w-[260px] rounded-sm border border-line bg-ink px-2 py-1 text-[11px] leading-snug text-fg shadow-lg; }
   </style>
   <style>
     [hidden] { display: none !important; }
@@ -49,13 +50,12 @@
 
 
   <header class="sticky top-0 z-20 border-b border-t-2 border-line border-t-brand bg-ink/90 backdrop-blur">
-    <div class="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+    <div class="mx-auto flex h-12 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
       <div class="flex items-center gap-2.5">
         <span aria-hidden="true" class="grid h-4 w-4 place-items-center border border-brand">
           <span class="h-1.5 w-1.5 bg-brand"></span>
         </span>
         <span class="font-sans text-lg font-bold tracking-tight">RedWire</span>
-        <span class="hidden text-[11px] text-mute md:inline">async network &amp; service fingerprinter</span>
       </div>
       <span class="inline-flex items-center gap-2 rounded-sm border border-line bg-panel px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] text-mute">
         <span aria-hidden="true" class="h-1.5 w-1.5 rounded-full bg-brand"></span>
@@ -64,49 +64,61 @@
     </div>
   </header>
 
-  <main class="mx-auto max-w-5xl space-y-5 px-4 py-8 sm:px-6">
+  <main class="mx-auto max-w-5xl space-y-3 px-4 py-5 sm:px-6">
 
     <section class="rise rounded-sm border border-line bg-panel" aria-labelledby="scan-heading">
-      <div class="flex items-center justify-between border-b border-line px-5 py-3">
+      <div class="border-b border-line px-4 py-2">
         <h2 id="scan-heading" class="label">Scan control</h2>
-        <span class="text-[11px] text-[#5f5f5f]">POST /api/scan</span>
       </div>
-      <form id="scan-form" class="grid gap-5 p-5 sm:p-6">
-        <div class="grid gap-2">
-          <label for="target" class="label">Target</label>
+      <form id="scan-form" class="grid gap-4 p-4">
+        <div class="grid gap-1.5">
+          <div class="group relative inline-flex w-fit items-center gap-1.5">
+            <label for="target" class="label">Target</label>
+            <span tabindex="0" aria-describedby="tip-target" class="q group-hover:border-brand group-hover:text-brand group-focus-within:border-brand group-focus-within:text-brand">?</span>
+            <span id="tip-target" role="tooltip" class="tip hidden group-hover:block group-focus-within:block">IP or hostname. Authorized targets only.</span>
+          </div>
           <input id="target" name="target" type="text" required autocomplete="off" spellcheck="false"
                  placeholder="127.0.0.1" class="field">
-          <p class="hint">IP atau hostname. Scan cuma aset yang kamu punya izin.</p>
         </div>
-        <div class="grid gap-5 sm:grid-cols-2">
-          <div class="grid gap-2">
-            <label for="preset" class="label">Port preset</label>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="grid gap-1.5">
+            <label for="preset" class="label">Preset</label>
             <select id="preset" name="preset" class="field">
-              <option value="top">top — 20 port umum</option>
+              <option value="top">top — 20 common ports</option>
               <option value="web">web</option>
               <option value="db">db</option>
               <option value="admin">admin</option>
             </select>
           </div>
-          <div class="grid gap-2">
-            <label for="ports" class="label">Custom ports</label>
+          <div class="grid gap-1.5">
+            <div class="group relative inline-flex w-fit items-center gap-1.5">
+              <label for="ports" class="label">Custom ports</label>
+              <span tabindex="0" aria-describedby="tip-ports" class="q group-hover:border-brand group-hover:text-brand group-focus-within:border-brand group-focus-within:text-brand">?</span>
+              <span id="tip-ports" role="tooltip" class="tip hidden group-hover:block group-focus-within:block">Overrides preset (e.g. 22,80,443 or 1-1024).</span>
+            </div>
             <input id="ports" name="ports" type="text" autocomplete="off" spellcheck="false"
-                   placeholder="22,80,443 atau 1-1024" class="field">
-            <p class="hint">Kalau diisi, preset diabaikan.</p>
+                   placeholder="22,80,443 or 1-1024" class="field">
           </div>
         </div>
-        <div class="grid gap-5 sm:grid-cols-2">
-          <div class="grid gap-2">
-            <label for="timeout" class="label">Timeout (detik)</label>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="grid gap-1.5">
+            <div class="group relative inline-flex w-fit items-center gap-1.5">
+              <label for="timeout" class="label">Timeout</label>
+              <span tabindex="0" aria-describedby="tip-timeout" class="q group-hover:border-brand group-hover:text-brand group-focus-within:border-brand group-focus-within:text-brand">?</span>
+              <span id="tip-timeout" role="tooltip" class="tip hidden group-hover:block group-focus-within:block">Seconds per connection attempt.</span>
+            </div>
             <input id="timeout" name="timeout" type="number" min="0.1" max="30" step="0.1" value="1.5" class="field">
           </div>
-          <div class="grid gap-2">
-            <label for="concurrency" class="label">Max concurrency</label>
+          <div class="grid gap-1.5">
+            <div class="group relative inline-flex w-fit items-center gap-1.5">
+              <label for="concurrency" class="label">Concurrency</label>
+              <span tabindex="0" aria-describedby="tip-concurrency" class="q group-hover:border-brand group-hover:text-brand group-focus-within:border-brand group-focus-within:text-brand">?</span>
+              <span id="tip-concurrency" role="tooltip" class="tip hidden group-hover:block group-focus-within:block">Max simultaneous sockets.</span>
+            </div>
             <input id="concurrency" name="concurrency" type="number" min="1" max="1000" step="1" value="100" class="field">
           </div>
         </div>
-        <div class="flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <p class="hint">Hasil scan disimpan di memori server sampai scan berikutnya.</p>
+        <div class="flex justify-end border-t border-line pt-4">
           <button id="scan-btn" type="submit" class="btn-primary">
             <span id="scan-spinner" aria-hidden="true" hidden class="h-2 w-2 animate-pulse bg-white"></span>
             <span id="scan-label">Start Scan</span>
@@ -120,62 +132,58 @@
       <span class="mr-2 font-semibold text-brand">error</span><span id="error-text"></span>
     </div>
 
-    <section id="metrics" hidden class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Ringkasan scan">
-      <div class="rounded-sm border border-line bg-panel px-4 py-3">
-        <p class="label">Total port dicek</p>
-        <p id="m-total" class="mt-1 font-sans text-3xl font-bold tabular-nums">0</p>
+    <section id="metrics" hidden class="grid grid-cols-2 gap-2 lg:grid-cols-4" aria-label="Scan summary">
+      <div class="rounded-sm border border-line bg-panel px-3 py-2">
+        <p class="label">Ports checked</p>
+        <p id="m-total" class="mt-0.5 font-sans text-2xl font-bold tabular-nums">0</p>
       </div>
-      <div class="rounded-sm border border-line bg-panel px-4 py-3">
+      <div class="rounded-sm border border-line bg-panel px-3 py-2">
         <p class="label">Open ports</p>
-        <p id="m-open" class="mt-1 font-sans text-3xl font-bold tabular-nums text-emerald-400">0</p>
+        <p id="m-open" class="mt-0.5 font-sans text-2xl font-bold tabular-nums text-emerald-400">0</p>
       </div>
-      <div class="rounded-sm border border-line bg-panel px-4 py-3">
-        <p class="label">Durasi scan</p>
-        <p class="mt-1 font-sans text-3xl font-bold tabular-nums">
-          <span id="m-duration">0.00</span><span class="ml-1 text-sm font-medium text-mute">s</span>
+      <div class="rounded-sm border border-line bg-panel px-3 py-2">
+        <p class="label">Scan duration</p>
+        <p class="mt-0.5 font-sans text-2xl font-bold tabular-nums">
+          <span id="m-duration">0.00</span><span class="ml-1 text-xs font-medium text-mute">s</span>
         </p>
       </div>
-      <div class="rounded-sm border border-line bg-panel px-4 py-3">
+      <div class="rounded-sm border border-line bg-panel px-3 py-2">
         <p class="label">TLS issues</p>
-        <p id="m-tls" class="mt-1 font-sans text-3xl font-bold tabular-nums">0</p>
+        <p id="m-tls" class="mt-0.5 font-sans text-2xl font-bold tabular-nums">0</p>
       </div>
     </section>
 
     <section class="rise rounded-sm border border-line bg-panel" style="animation-delay: 80ms" aria-labelledby="results-heading">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2">
         <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-          <h2 id="results-heading" class="label">Hasil scan</h2>
+          <h2 id="results-heading" class="label">Scan results</h2>
           <span id="scan-meta" class="text-[11px] text-mute"></span>
         </div>
         <div class="flex gap-2">
           <button id="export-json" type="button" class="btn-ghost" disabled>Export JSON</button>
-          <button id="export-md" type="button" class="btn-ghost" disabled>Export Markdown</button>
+          <button id="export-md" type="button" class="btn-ghost" disabled>Export MD</button>
         </div>
       </div>
       <div id="results-wrap" hidden class="overflow-x-auto">
         <table class="w-full min-w-[760px] border-collapse text-left text-[13px]">
-          <caption class="sr-only">Daftar port terbuka dari scan terakhir</caption>
+          <caption class="sr-only">Open ports from the latest scan</caption>
           <thead>
             <tr class="border-b border-line text-[10px] uppercase tracking-[0.14em] text-mute">
-              <th scope="col" class="w-20 px-5 py-2.5 font-medium">Port</th>
-              <th scope="col" class="w-24 px-4 py-2.5 font-medium">Status</th>
-              <th scope="col" class="w-32 px-4 py-2.5 font-medium">Service</th>
-              <th scope="col" class="px-4 py-2.5 font-medium">Banner</th>
-              <th scope="col" class="w-[300px] px-4 py-2.5 font-medium">Info TLS</th>
+              <th scope="col" class="w-20 px-4 py-2 font-medium">Port</th>
+              <th scope="col" class="w-24 px-4 py-2 font-medium">Status</th>
+              <th scope="col" class="w-32 px-4 py-2 font-medium">Service</th>
+              <th scope="col" class="px-4 py-2 font-medium">Banner</th>
+              <th scope="col" class="w-[300px] px-4 py-2 font-medium">TLS info</th>
             </tr>
           </thead>
           <tbody id="results-body" class="divide-y divide-line"></tbody>
         </table>
       </div>
-      <p id="empty-state" class="px-5 py-10 text-center text-[13px] text-mute">
-        Belum ada scan. Isi target lalu tekan Start Scan.
+      <p id="empty-state" class="px-4 py-6 text-center text-[13px] text-mute">
+        No scan data yet.
       </p>
     </section>
   </main>
-
-  <footer class="mx-auto max-w-5xl px-4 pb-8 text-[11px] text-[#5f5f5f] sm:px-6">
-    RedWire jalan di mesin ini. Hasil scan berasal dari scanner lokal dan cuma disimpan di memori server.
-  </footer>
 
   <script>
     const $ = (id) => document.getElementById(id);
@@ -194,7 +202,7 @@
     const exportJsonBtn = $('export-json');
     const exportMdBtn = $('export-md');
 
-    const EMPTY_DEFAULT = 'Belum ada scan. Isi target lalu tekan Start Scan.';
+    const EMPTY_DEFAULT = 'No scan data yet.';
     let hasScan = false;
 
     function showError(message) {
@@ -223,7 +231,7 @@
       scanBtn.disabled = on;
       scanSpinner.hidden = !on;
       scanLabel.textContent = on ? 'Scanning…' : 'Start Scan';
-      if (!hasScan) emptyState.textContent = on ? 'Scan berjalan…' : EMPTY_DEFAULT;
+      if (!hasScan) emptyState.textContent = on ? 'Scanning…' : EMPTY_DEFAULT;
     }
 
     function el(tag, className, text) {
@@ -239,7 +247,7 @@
     }
 
     function buildTlsCell(tls) {
-      const td = el('td', 'px-4 py-3 align-top text-xs');
+      const td = el('td', 'px-4 py-2 align-top text-xs');
       if (!tls) {
         td.appendChild(el('span', 'text-[#5a5a5a]', '—'));
         return td;
@@ -269,10 +277,10 @@
 
     function buildRow(port) {
       const tr = el('tr', 'align-top transition-colors hover:bg-white/[0.02]');
-      tr.appendChild(el('td', 'px-5 py-3 align-top font-semibold tabular-nums', String(port.port)));
+      tr.appendChild(el('td', 'px-4 py-2 align-top font-semibold tabular-nums', String(port.port)));
 
       const hasIssue = !!(port.tls && port.tls.issues && port.tls.issues.length);
-      const statusTd = el('td', 'px-4 py-3 align-top');
+      const statusTd = el('td', 'px-4 py-2 align-top');
       const badge = el(
         'span',
         'inline-flex items-center gap-1.5 rounded-sm border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ' +
@@ -285,9 +293,9 @@
       statusTd.appendChild(badge);
       tr.appendChild(statusTd);
 
-      tr.appendChild(el('td', 'px-4 py-3 align-top text-mute', port.service || 'unknown'));
+      tr.appendChild(el('td', 'px-4 py-2 align-top text-mute', port.service || 'unknown'));
 
-      const bannerTd = el('td', 'px-4 py-3 align-top');
+      const bannerTd = el('td', 'px-4 py-2 align-top');
       if (port.banner) {
         const banner = el('div', 'line-clamp-2 max-w-[420px] break-all text-xs leading-relaxed text-[#cfcfcf]', port.banner);
         banner.title = port.banner;
@@ -312,7 +320,7 @@
       tlsEl.classList.toggle('text-brand', report.tls_issues > 0);
 
       const where = report.ip && report.ip !== report.target ? report.target + ' → ' + report.ip : report.target;
-      const when = new Date(report.scanned_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'medium' });
+      const when = new Date(report.scanned_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'medium' });
       scanMeta.textContent = where + ' · ' + when;
 
       metrics.hidden = false;
@@ -321,7 +329,7 @@
       if (!report.ports.length) {
         resultsWrap.hidden = true;
         emptyState.hidden = false;
-        emptyState.textContent = 'Tidak ada port terbuka di ' + report.target + ' dari ' + report.total_ports + ' port yang dicek.';
+        emptyState.textContent = 'No open ports on ' + report.target + ' (' + report.total_ports + ' checked).';
       } else {
         report.ports.forEach((port) => resultsBody.appendChild(buildRow(port)));
         resultsWrap.hidden = false;
@@ -354,12 +362,12 @@
         });
         const data = await res.json().catch(() => null);
         if (!res.ok) {
-          showError(apiDetail(data, 'Request ditolak server (HTTP ' + res.status + ').'));
+          showError(apiDetail(data, 'Server rejected the request (HTTP ' + res.status + ').'));
           return;
         }
         renderReport(data);
       } catch (err) {
-        showError('Gagal menghubungi server: ' + err.message);
+        showError('Could not reach the server: ' + err.message);
       } finally {
         setLoading(false);
       }
@@ -371,7 +379,7 @@
         const res = await fetch(url);
         if (!res.ok) {
           const data = await res.json().catch(() => null);
-          showError(apiDetail(data, 'Export gagal (HTTP ' + res.status + ').'));
+          showError(apiDetail(data, 'Export failed (HTTP ' + res.status + ').'));
           return;
         }
         const blob = await res.blob();
@@ -386,7 +394,7 @@
         link.remove();
         setTimeout(() => URL.revokeObjectURL(href), 1000);
       } catch (err) {
-        showError('Export gagal: ' + err.message);
+        showError('Export failed: ' + err.message);
       }
     }
 
